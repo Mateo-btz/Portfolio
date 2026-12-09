@@ -1,0 +1,543 @@
+/* ==========================================================================
+   Base
+   ========================================================================== */
+:root {
+  --accent: #40c3ff;
+  --skill: orange;
+  --text: #fff;
+  --text-muted: rgba(255, 255, 255, 0.85);
+  --surface: rgba(0, 0, 0, 0.45);
+  --border: rgba(255, 255, 255, 0.15);
+  --radius: 12px;
+  --gutter: clamp(20px, 5vw, 100px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background-color: #0b0b0b;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+a.accent:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Layout (mobile first)
+   ========================================================================== */
+.layout {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fond fixe : un pseudo-élément plutôt que background-attachment: fixed (cassé sur iOS) */
+.layout::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.55)),
+    url('./images/bg.jpg') center / cover no-repeat;
+}
+
+.site-header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px var(--gutter);
+}
+
+.logo {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.slow-spin {
+  animation: spin 6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 1.75rem;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Menu mobile : panneau déroulant sous l'en-tête */
+.main-nav {
+  position: fixed;
+  z-index: 15;
+  top: 88px;
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  background: rgba(0, 0, 0, 0.92);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-20px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+}
+
+.main-nav.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.main-nav__links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+/* Effet de soulignement au survol */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.35s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.nav-link.active {
+  color: var(--accent);
+}
+
+.socials {
+  display: flex;
+  gap: 12px;
+}
+
+.social-link {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 2.25rem;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.social-link:hover {
+  transform: scale(1.1);
+  color: var(--accent);
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  padding: 16px var(--gutter) 48px;
+}
+
+/* Bureau : navigation verticale à droite, contenu à gauche */
+@media (min-width: 992px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'header nav'
+      'main   nav';
+  }
+
+  .site-header {
+    grid-area: header;
+    padding-top: 40px;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .main-nav {
+    grid-area: nav;
+    /* Toute la hauteur de l'écran, reste visible au défilement */
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    height: 100dvh;
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+    padding: 0 var(--gutter) 0 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .main-nav__links {
+    align-items: flex-end;
+  }
+
+  .nav-link {
+    font-size: clamp(1.8rem, 2.6vw, 2.5rem);
+  }
+
+  .socials {
+    flex-direction: column;
+  }
+
+  .page {
+    grid-area: main;
+    align-self: center;
+    padding-top: 0;
+  }
+}
+
+/* ==========================================================================
+   Contenu commun
+   ========================================================================== */
+.page p {
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.page-title {
+  margin-bottom: 24px;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.button {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 10px 30px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #000;
+  background: #fff;
+  transition: background 0.2s ease;
+}
+
+.button:hover {
+  background: var(--accent);
+}
+
+/* ==========================================================================
+   Accueil
+   ========================================================================== */
+.page .greeting {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.3em;
+  margin-bottom: 1.5em;
+  font-size: clamp(1.6rem, 6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.greeting__bracket {
+  color: var(--accent);
+  font-size: 1.6em;
+  line-height: 1;
+  animation: blink 2s infinite;
+}
+
+.greeting__window {
+  display: inline-block;
+  height: 1.3em;
+  overflow: hidden;
+}
+
+.greeting__list {
+  display: flex;
+  flex-direction: column;
+  animation: change 10s infinite;
+}
+
+.greeting__word {
+  height: 1.3em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+@keyframes change {
+  0%, 12.66%, 100% { transform: translateY(0); }
+  16.66%, 29.32% { transform: translateY(-25%); }
+  33.32%, 45.98% { transform: translateY(-50%); }
+  49.98%, 62.64% { transform: translateY(-75%); }
+  66.64%, 79.3% { transform: translateY(-50%); }
+  83.3%, 95.96% { transform: translateY(-25%); }
+}
+
+.hero__title {
+  font-size: clamp(1.8rem, 6vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.hero__title .accent {
+  display: inline-block;
+  font-size: 1.2em;
+}
+
+.hero__subtitle {
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   À propos
+   ========================================================================== */
+.about-me {
+  max-width: 640px;
+}
+
+.profile-pic {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  margin-bottom: 24px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+}
+
+.about-me__text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.about-me__text a:hover {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Compétences
+   ========================================================================== */
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 24px 16px;
+  max-width: 640px;
+}
+
+.skill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.skill__icon {
+  font-size: clamp(3rem, 10vw, 4.5rem);
+  color: var(--skill);
+}
+
+.skill__label {
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   Portfolio
+   ========================================================================== */
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+}
+
+.project {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.project:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.project__media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.project__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project__icon {
+  font-size: 4rem;
+  color: var(--skill);
+}
+
+.project__body {
+  padding: 16px;
+}
+
+.project__title {
+  margin-bottom: 6px;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.project__body p {
+  font-size: 0.95rem;
+}
+
+.projects__footer {
+  margin-top: 32px;
+}
+
+/* ==========================================================================
+   Contact
+   ========================================================================== */
+.contact p {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   Politique de confidentialité (page autonome)
+   ========================================================================== */
+.privacy {
+  max-width: 800px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 32px 20px;
+  color: #222;
+  background: #fff;
+  line-height: 1.6;
+}
+
+.privacy p,
+.privacy ul {
+  margin: 0 0 1em;
+}
+
+.privacy ul {
+  list-style: disc;
+  padding-left: 1.5em;
+}
+
+.privacy a {
+  color: #0a66c2;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Accessibilité : moins d'animations si demandé par le système
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .slow-spin,
+  .greeting__bracket,
+  .greeting__list {
+    animation: none;
+  }
+
+  .main-nav,
+  .project,
+  .social-link,
+  .nav-link::after {
+    transition: none;
+  }
+}
